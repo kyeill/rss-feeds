@@ -337,17 +337,40 @@ def sport_of(title, text):
 ARCHIVE = HERE / "cache" / "archive"
 
 
+# Headlines: The Athletic's news page opens with nine boxes, and nothing in its feed
+# marks which stories get one. The boxes are reported news, so a headline is kept for
+# a word of reporting unless it is shaped like analysis. Two regulars always have a box.
+NEWS = re.compile(
+    r"\b(sources?|agrees?|signs?|to sign|hir(es?|ed|ing)|fir(es?|ed|ing)|retain(s|ed)?|extension|acquires?"
+    r"|trade[sd]?|trading|waives?|releases?|resigns?|retires?|steps? down|named|out (for|indefinitely)|expected to"
+    r"|injur(y|ed|ies)|surgery|evaluated|scratch|suspend(s|ed)?|suspension|fine[sd]|ban(s|ned)|arrest(s|ed)?"
+    r"|charged|accus(es|ed)|lawsuit|sues?|dies|dead|rebrands?|announces?|to start|declares?)\b", re.I)
+ANALYSIS = re.compile(
+    r"^(how|why|what|who|where|when|could|did|do|does|can|should|is|are|will|if|inside|ranking|grading"
+    r"|the (verdict|bounce|pulse|athletic))\b|\?(\s|$)"
+    r"|\b(thoughts|takeaways?|observations?|rankings?|notebook|fantasy|q&a|must|should|could|would|analyzing|mailbag)\b", re.I)
+REGULARS = re.compile(r"^(AP Top 25|Connections: Sports)", re.I)
+
+
+def is_news(a):
+    if "/live-blogs/" in a["link"]:
+        return False
+    t = a["title"]
+    return bool(REGULARS.search(t) or NEWS.search(t) and not ANALYSIS.search(t))
+
+
 def remembered(src, items):
     """A feed that holds only its newest few posts (MGoBlog keeps 10) would lose
     a story off the page within days, so its posts are kept in cache/archive/,
     one file per feed, and every build adds what's new. A post's sport is saved
-    with it, because the full text it is judged on isn't."""
+    with it, because the full text it is judged on isn't. Kept 400 days, or the
+    source's `days`."""
     ARCHIVE.mkdir(parents=True, exist_ok=True)
     path = ARCHIVE / (re.sub(r"\W+", "-", src["feed"].split("//", 1)[1]).strip("-") + ".json")
     kept = {a["id"]: a for a in (json.loads(path.read_text(encoding="utf-8")) if path.exists() else [])}
     for a in items:
         kept[a["id"]] = {k: v for k, v in a.items() if k != "_text"} | {"sport": sport_of(a["title"], a["_text"])}
-    cutoff = (dt.date.today() - dt.timedelta(days=400)).isoformat()
+    cutoff = (dt.date.today() - dt.timedelta(days=src.get("days", 400))).isoformat()
     out = sorted((a for a in kept.values() if a["iso"] >= cutoff), key=lambda a: a["iso"])[-800:]
     path.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     return out
@@ -395,10 +418,13 @@ def gather(feed):
     story in two feeds kept once (first source wins). A source with a `label`
     stamps it on its stories. `include` (the source's own, else the tab's) keeps
     only headlines with one of its phrases; `sport` picks MGoBlog's posts for
-    the tab; `palette` names the tab whose colours its unread dates borrow."""
+    the tab; `palette` names the tab whose colours its unread dates borrow; `news`
+    keeps only reported news (is_news); `days` keeps only that many days."""
     seen, articles = set(), []
     for src in feed.get("sources") or [{"feed": feed["feed"]}]:
         since, _ = season_for(src.get("league", feed.get("league")))
+        if src.get("days"):
+            since = (dt.date.today() - dt.timedelta(days=src["days"])).isoformat()
         label = src.get("label")
         try:
             items = read_source(src, since)
@@ -415,6 +441,8 @@ def gather(feed):
         words = src.get("include") or feed.get("include")
         if words:
             items = [a for a in items if any(w in a["title"].lower() for w in words)]
+        if src.get("news"):
+            items = [a for a in items if is_news(a)]
         if src.get("archive"):
             items = [a for a in remembered(src, items) if a["iso"][:10] >= since]
         for a in items:
