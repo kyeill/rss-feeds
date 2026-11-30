@@ -81,7 +81,7 @@ English channel; ESPN lists the Spanish ones beside it.
 ## Sections
 
 Team sections have `league`, `team` and either `feed` or `sources`. Story-only
-sections (Soccer, National, Headlines) have neither `league` nor `team`.
+sections (Soccer, National) have neither `league` nor `team`.
 
 | section | stories from | games | stories since |
 | --- | --- | --- | --- |
@@ -95,7 +95,6 @@ sections (Soccer, National, Headlines) have neither `league` nor `team`.
 | Detroit Red Wings | The Athletic | NHL API | Jul 1 |
 | Soccer | The Athletic's USMNT and Atlanta United feeds; Bill Connelly's ESPN soccer stories | none | Jul 1 |
 | National | Headlines with "power rankings" in the four Detroit feeds; "the briefing" in The Athletic's football feed; Bill Connelly's ESPN college football stories | none | each league's date |
-| Headlines | Reported news in The Athletic's news feed | none | 3 days |
 
 - **Soccer's brief (Kyle):** USMNT matches and player roundups, no single-player
   deep dives or FIFA politics; Atlanta stories plus at most a weekly MLS roundup,
@@ -118,13 +117,6 @@ sections (Soccer, National, Headlines) have neither `league` nor `team`.
 - **The Briefing** comes from the whole-football feed, as there is no Premier
   League feed (the address 404s). That feed holds about ten days, so matches are
   archived. The Tottenham feed is a second source for older editions.
-- **Headlines** approximates the nine boxes atop The Athletic's news page (Kyle's
-  request, 2026-11-30). The boxed stories are in its feed (`athletic/rss/news/`), but
-  nothing marks them, and the page itself is off-limits (below). So `news` keeps
-  headlines by wording (`is_news`): a word of reporting, not shaped like analysis,
-  never a live blog, plus the AP Top 25 and Connections. It was tuned on one
-  screenshot (all nine, two extras in the same ten hours), so expect misses. The feed
-  holds about a day, so matches are archived, for `days` days.
 - **Soccer schedules** are per competition (`SOCCER_COMPS`), asked twice, because
   fixtures need `fixture=true`. The FA Cup answers 500 until the club is in the
   draw; that means no games.
@@ -210,7 +202,7 @@ Slab (RegularSlab: section names).
 Colours are CSS tokens per `data-team` in `template.html`, and the `--accent-text`
 shade must stay readable on the dark ground. Michigan maize, Tottenham navy, Tigers
 orange, Lions blue, Pistons teal, Red Wings red, Cavaliers old gold, Soccer Atlanta's
-dark red, National and Headlines silver.
+dark red, National silver.
 
 **Icons** (`python icons.py`, pixel maths since this PC has no image library):
 `icon-192/512` are maskable, `icon-mono-512` is for Android themed icons, `icon-180`
@@ -233,6 +225,9 @@ Kyle's calls, so they don't get re-added:
 - **Place, games back and playoff odds** came off the team sections on 2026-10-29
   ("maybe will add back something later"). The code was removed on 2026-10-30;
   the last version with it is commit `aa2e43f`.
+- **Headlines**, an approximation of the nine boxes atop The Athletic's news page, was
+  added and removed on 2026-11-30: Kyle may still want it, but probably not in this app.
+  The code is commit `f7d7589`.
 - **Teasers** stay The Athletic's own. Better ones would need paywalled article text.
 - **Extracting the power rankings** as data was skipped: feed items hold only a
   headline, and the articles are paywalled and off-limits (below).

@@ -228,19 +228,6 @@
           "archive": true
         }
       ]
-    },
-    {
-      "slug": "headlines",
-      "short": "Headlines",
-      "kind": "stories",
-      "sources": [
-        {
-          "feed": "https://www.nytimes.com/athletic/rss/news/",
-          "news": true,
-          "archive": true,
-          "days": 3
-        }
-      ]
     }
   ]
 }
