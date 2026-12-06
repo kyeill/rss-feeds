@@ -8,14 +8,6 @@
 "sport": "other"
 },
 {
-"id": "espn-49868647",
-"title": "2026 college football SP+ rankings for all 138 FBS teams",
-"dek": "The updated SP+ rankings, plus strength of schedule and résumé SP+, after this weekend's results.",
-"link": "https://www.espn.com/college-football/story/_/id/49868647/2026-college-football-sp+-rankings-all-138-fbs-teams",
-"iso": "2026-11-29T18:52:05+00:00",
-"sport": "other"
-},
-{
 "id": "espn-50635047",
 "title": "Connelly: Who rose to the occasion on Rivalry Week, and who didn't?",
 "dek": "We break down what's next after flexes by the Big 12 and Georgia and face-plants by the Big Ten and Bama.",
@@ -45,6 +37,14 @@
 "dek": "With the 24-team playoff ending the conference championship system next season, Bill Connelly looks back at the best title games ever played.",
 "link": "https://www.espn.com/college-football/story/_/id/50665071/35-best-conference-championship-games",
 "iso": "2026-12-05T16:34:18+00:00",
+"sport": "other"
+},
+{
+"id": "espn-49868647",
+"title": "2026 college football SP+ rankings for all 138 FBS teams",
+"dek": "The updated SP+ rankings, plus strength of schedule and résumé SP+, after this weekend's results.",
+"link": "https://www.espn.com/college-football/story/_/id/49868647/2026-college-football-sp+-rankings-all-138-fbs-teams",
+"iso": "2026-12-06T14:33:44+00:00",
 "sport": "other"
 }
 ]
