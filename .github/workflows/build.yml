@@ -19,7 +19,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # main's LIVE tip, not the commit this run was handed: a run started
+      # from the Run workflow button is pinned to whatever main's tip was
+      # when the button was pressed, which on an hourly build is easily a
+      # page older than the one about to be rebuilt.
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - uses: actions/setup-python@v7
         with:
@@ -33,11 +39,47 @@ jobs:
         run: |
           git config user.name "rss-feeds bot"
           git config user.email "actions@github.com"
+
+          # IT STANDS ON WHAT MAIN HOLDS NOW AND THEN COMMITS (his call
+          # 2026-12-10: "I just don't want failure notifications if nothing
+          # actually failed"). It used to commit first and then run
+          # `git pull --rebase`, which asks git to reconcile two rebuilds of
+          # docs/index.html -- and two builds that both saw new items write
+          # different content to the same lines, which no merge can resolve.
+          # Builds really do overlap here: two ran 36 seconds apart on 10
+          # December. games-history reported a failure for exactly this, on a
+          # build that had worked perfectly.
+          #
+          # Resetting onto the published tree instead makes this run's page
+          # simply the next commit: there is nothing to merge, so there is
+          # nothing to fail.
+          # WHICH FILES DID THIS BUILD ACTUALLY WRITE? Read that off the
+          # checkout before moving anywhere, so the commit below can stage
+          # exactly those and leave every other file at whatever main
+          # holds. A blanket `git add docs cache` after the reset would
+          # stage this run's older copy of every file it does NOT write --
+          # anything put there from the page or by hand -- and quietly
+          # revert it.
           git add docs cache
-          if git diff --cached --quiet; then
+          mine=$(git diff --cached --name-only)
+          if [ -z "$mine" ]; then
             echo "nothing new in the feed"
             exit 0
           fi
-          git commit -m "Build $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
-          git pull --rebase --autostash origin main
-          git push origin HEAD:main
+
+          for try in 1 2 3; do
+            git fetch origin main
+            git reset -q FETCH_HEAD
+            echo "$mine" | tr '\n' '\0' | xargs -0 -r git add -A -- || true
+            if git diff --cached --quiet; then
+              echo "another run published the same thing -- nothing to do"
+              exit 0
+            fi
+            git commit -m "Build $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main moved while this ran -- putting the page on top of it"
+          done
+          echo "pushed under three times -- giving up"
+          exit 1
