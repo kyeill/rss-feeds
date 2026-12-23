@@ -17,6 +17,7 @@ import re
 import pathlib
 import datetime as dt
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -208,6 +209,102 @@ def teaser(title, text):
     if len(text) > 240:
         text = text[:240].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
     return text
+
+
+# ---- the US men's team: which stories to keep ---------------------------------
+
+# Kyle's brief (2026-12-23): match previews and recaps, how US players did at their
+# clubs, one squad announcement per set of matches, and a coach change itself but not
+# the articles around it. Headlines share no keywords, but the main recap is always
+# filed about two hours after kickoff, so the schedule finds it.
+US_CACHE = HERE / "cache" / "usmnt.json"
+US = r"\b(?:usmnt|u\.s\.|united states)"
+CLUB_WORDS = re.compile(r"\bscor(?:es?|ed|ing)\b|\bgoals?\b|\bhat[- ]trick|\bbrace\b|\bon target\b|\bassists?\b|\bnets\b|"
+                        r"\bequali[sz]er\b|\bfiring\b|\bstays hot\b|\bsalvages\b")
+CLUB_ROUNDUP = re.compile(r"americans abroad|usmnt stars|^usmnt in (?:the )?(?:champions|europa|conference)|"
+                          r"^usmnt['’]s .*(?:champions|europa|conference) league")
+SQUAD = re.compile(r"\b(?:squad|roster)\b")
+NOT_SQUAD = re.compile(r"projection|predict|\bout of\b|replace|\bu-?\d\d\b|under-\d\d|olympic|women|uswnt")
+COACH = re.compile(r"\b(?:hired|introduced|returns|named|appointed|confirmed)\b.* as .*\bcoach\b|"
+                   r"\bdeal to hire\b.*\bcoach\b|\b(?:hires?|appoints?|fires?|sacks?|parts? ways with)\b.*\bcoach\b|"
+                   r"\bcoach\b.*\b(?:fired|sacked|resigns|steps down)\b")
+NOT_COACH = re.compile(r"assistant|\bu-?\d\d\b|under-\d\d|olympic|women|uswnt|\bcould\b|\bshould\b|\bwho\b|\bhow\b|\bwhy\b|\?")
+
+
+def fold(text):
+    """Lower case without accents: "Türkiye" and "Turkiye" are one country."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+
+
+def us_team(src):
+    """The US team's matches ([kickoff, opponent]) and its players' names. Both add to
+    cache/usmnt.json, which stands in when ESPN is down and remembers a player after
+    a squad he isn't in replaces ESPN's roster."""
+    saved = json.loads(US_CACHE.read_text(encoding="utf-8")) if US_CACHE.exists() else {"games": {}, "players": []}
+    games, players = saved["games"], set(saved["players"])
+    base = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+    today = dt.date.today()
+    try:
+        fresh = {}
+        for extra in ("", "&fixture=true"):
+            url = f"{base}/all/teams/{src['team']}/schedule?season={today.year}{extra}"
+            for e in espn_json(url).get("events", []):
+                comp = e["competitions"][0]
+                if comp["status"]["type"]["name"] in ("STATUS_POSTPONED", "STATUS_CANCELED"):
+                    continue
+                them = next(c for c in comp["competitors"] if c["team"]["id"] != str(src["team"]))
+                fresh[e["id"]] = [e["date"], them["team"]["displayName"]]
+        # a fixture ESPN no longer lists was called off; a played one just aged out of its 25
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        games = {k: v for k, v in games.items() if v[0] < now} | fresh
+    except Exception as err:
+        print(f"  ! US schedule unreadable ({err}); using the matches saved in cache/usmnt.json")
+    for comp in ("fifa.friendly", "fifa.world"):      # the latest squad, and the last World Cup's
+        try:
+            people = espn_json(f"{base}/{comp}/teams/{src['team']}/roster").get("athletes", [])
+            players |= {p["fullName"] for p in people if p.get("fullName")}
+        except Exception as err:
+            print(f"  ! US {comp} squad unreadable ({err}); using the names saved in cache/usmnt.json")
+    out = {"games": dict(sorted(games.items(), key=lambda g: g[1])), "players": sorted(players)}
+    US_CACHE.parent.mkdir(exist_ok=True)
+    US_CACHE.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    matches = [(dt.datetime.fromisoformat(when.replace("Z", "+00:00")), fold(who)) for when, who in out["games"].values()]
+    return sorted(matches), {fold(p) for p in players | set(src.get("players", []))}
+
+
+def pick_us(items, matches, players):
+    """Mark the stories Kyle wants with why: `pick` is recap, preview, squad, club or
+    coach. An unmarked one is hidden (see hidden())."""
+    heads = [(a, fold(a["title"]), dt.datetime.fromisoformat(a["iso"])) for a in sorted(items, key=lambda a: a["iso"])]
+    hours = lambda when, kickoff: (when - kickoff).total_seconds() / 3600
+    surnames = {p.split()[-1] for p in players}
+
+    def first(found, why):
+        if found:
+            found[0]["pick"] = why
+
+    for i, (kickoff, opponent) in enumerate(matches):
+        after = [(a, t) for a, t, when in heads if 1.5 <= hours(when, kickoff) <= 8 and re.search(US, t)]
+        # the recap leads with the team ("USMNT 6, Haiti 0"); a piece on one scorer can beat it by minutes
+        leads = [(a, t) for a, t in after if re.match(US, t)]
+        first([a for a, t in leads if opponent in t] or [a for a, t in after if opponent in t] or
+              [a for a, t in leads], "recap")
+        first([a for a, t, when in heads if -96 <= hours(when, kickoff) < 0 and re.search(US, t)
+               and opponent in t and re.search(r"preview|predictions|what to watch", t)], "preview")
+        if i == 0 or (kickoff - matches[i - 1][0]).days >= 14:        # the first of a set of matches
+            first([a for a, t, when in heads if -21 * 24 <= hours(when, kickoff) < 0 and re.search(US, t)
+                   and SQUAD.search(t) and not NOT_SQUAD.search(t)], "squad")
+    for a, t, when in heads:
+        if a.get("pick"):
+            continue
+        # a goal in the day and a half after a US match was scored for the US, not a club
+        us_match = any(0 <= hours(when, kickoff) <= 36 for kickoff, _ in matches)
+        about_player = (any(re.search(rf"\b{re.escape(p)}\b", t) for p in players) or re.search(r"\busmnt['’]s ", t) or
+                        re.search(US, t) and any(re.search(rf"\b{re.escape(s)}\b", t) for s in surnames))
+        if CLUB_ROUNDUP.search(t) or (about_player and CLUB_WORDS.search(t) and not us_match):
+            a["pick"] = "club"
+        elif COACH.search(t) and not NOT_COACH.search(t):
+            a["pick"] = "coach"
 
 
 # ---- Kyle's rules: which stories to leave out ---------------------------------
@@ -417,8 +514,15 @@ def gather(feed):
             items = [a for a in items if any(w in a["title"].lower() for w in words)]
         if src.get("archive"):
             items = [a for a in remembered(src, items) if a["iso"][:10] >= since]
+        if src.get("pick") == "usmnt":
+            for a in items:
+                a["pick"] = None
+            pick_us(items, *us_team(src))
         for a in items:
             if a["id"] in seen or (src.get("sport") and a["sport"] != src["sport"]):
+                continue
+            # MLS's weekly column runs in the US feed too: left for the Atlanta feed, which keeps it
+            if a.get("pick", "") is None and a["title"].startswith("The Verdict"):
                 continue
             seen.add(a["id"])
             story = {k: v for k, v in a.items() if k not in ("_text", "sport")}
@@ -477,7 +581,16 @@ def hidden(article, feed, rules):
     story's own source label ("USMNT", "Atlanta"). Matching ignores case and finds the words anywhere, so "NFL" also catches "NFL's".
     A "*" in "Hide if it contains" matches every story, which turns that
     row's "Unless" list into a keep-only list. A story survives only if no
-    row hides it, so two keep-only rows for one source must both be met."""
+    row hides it, so two keep-only rows for one source must both be met.
+    The US team's stories are chosen by pick_us instead of a keep-only row, so
+    those rows are skipped for them; other rows still apply, except to a match
+    preview, whose headline lists "odds"."""
+    if "pick" in article:
+        if article["pick"] is None:
+            return True
+        if article["pick"] == "preview":
+            return False
+        rules = [r for r in rules if "*" not in r["hide"]]
     names = {n.lower() for n in [feed["short"], *feed.get("aka", []), article.get("src") or ""]} - {""}
     if feed.get("allRules", True):
         names.add("all")
@@ -769,7 +882,7 @@ def main():
                 raise
             print(f"  ! {feed['short']} schedule unreadable ({err}); {len(games)} games kept from the last page")
         feeds.append({"slug": feed["slug"], "short": feed["short"], "league": feed.get("league"),
-                      "articles": kept, "games": on_page(games), "stale": sorted(STALE.get(feed["slug"], [])),
+                      "articles": [{k: v for k, v in a.items() if k != "pick"} for a in kept], "games": on_page(games), "stale": sorted(STALE.get(feed["slug"], [])),
                       "staleGames": stale_games})
         played = len([g for g in games if g["ds"] is not None and g["type"] == 2])
         print(f"{feed['short']}: {len(kept)} stories ({len(articles) - len(kept)} hidden by rules), "

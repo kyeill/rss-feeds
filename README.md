@@ -13,7 +13,7 @@ Live: https://kyeill.github.io/rss-feeds/ · repo: kyeill/rss-feeds
 | `build.py` | reads the feeds, the rules and the schedules; writes the page. Standard library only |
 | `template.html` | the whole page: CSS, and the script that lays out the timeline |
 | `docs/` | what Pages serves from `main`: the built `index.html`, plus the hand-written `sw.js` and manifest, and the icons |
-| `cache/` | committed by the build: `rules.json` (last good rules), `archive/` (posts feeds no longer hold) |
+| `cache/` | committed by the build: `rules.json` (last good rules), `archive/` (posts feeds no longer hold), `usmnt.json` (US matches and player names) |
 | `apps-script/` | "RSS Feeds Read Sync", the web app holding the read list |
 | `refresh-script/` | "RSS Feeds Refresh", which starts the build hourly |
 | `icons.py` | draws the icons into `docs/`; run by hand when the mark changes |
@@ -43,6 +43,8 @@ how an expired token shows up: make a new one and paste it over the old value.
 | a feed still down | the last published page's stories stand in, and the section's footer says "didn't load at the last update". If that lasts for days, the feed's address has probably changed |
 | an archived source down | its archive stands in |
 | the rules Sheet unreadable | `cache/rules.json` is used; with no copy the build stops rather than publish unfiltered |
+| the US team's schedule or squads unreadable | `cache/usmnt.json` stands in |
+| the USMNT feed down | the last page's stories stand in, and a few hidden US stories that also run in the Atlanta feed show until it's back |
 | a schedule unreadable | the last published page's games stand in, and the footer says "The schedule didn't load at the last update". With no earlier games, the build fails and the live page stays as it was |
 
 Each address is asked once per build, a failure included. The outage handling
@@ -96,9 +98,26 @@ sections (Soccer, National) have neither `league` nor `team`.
 | Soccer | The Athletic's USMNT and Atlanta United feeds; Bill Connelly's ESPN soccer stories | none | Jul 1 |
 | National | Headlines with "power rankings" in the four Detroit feeds; "the briefing" in The Athletic's football feed; Bill Connelly's ESPN college football stories | none | each league's date |
 
-- **Soccer's brief (Kyle):** USMNT matches and player roundups, no single-player
-  deep dives or FIFA politics; Atlanta stories plus at most a weekly MLS roundup,
-  The Athletic's "The Verdict". The rules Sheet does this.
+- **The USMNT feed is chosen by the build, not the Sheet** (Kyle, 2026-12-23): match
+  previews and recaps, how US players did at their clubs, one squad announcement per
+  set of matches, and a coach change itself but not the articles around it. His Atlanta
+  feed stays whole (it is really a general MLS feed), as do Connelly's stories.
+  `pick_us` marks what to keep:
+  - **recap:** one per match, the first headline 1.5 to 8 hours after kickoff that opens
+    with the team and names the opponent. The main recap always lands about two hours in.
+  - **preview:** the four days before kickoff. Rare (one in seven matches), and exempt
+    from the Sheet, whose "odds" row hid the only one.
+  - **squad:** the first squad headline in the three weeks before a set of matches (sets
+    are 14 days apart); projections, replacements and youth squads don't count.
+  - **club:** a player (or "USMNT's") with a scoring word, or a roundup. For a day and a
+    half after a US match a goal is taken as scored for the US.
+  - **coach:** hired, introduced, fired and the like. Seen on only four headlines.
+
+  Matches come from ESPN's all-competitions list (team 660), and names from its latest
+  and World Cup squads, both added to `cache/usmnt.json`; `players` in config adds names
+  ESPN lacks. Checked on all 306 headlines from July 14 to December 23, 2026: it kept the
+  29 wanted and nothing else, but it was tuned on those same headlines. A miss is most
+  likely a club story whose wording isn't in `CLUB_WORDS`.
 - **National** was Power Rankings until 2026-11-27 (`aka` keeps the Sheet's old
   rows working, and `#rankings` still opens it). Its rankings come from team feeds
   because league feeds hold only a week or two, while every ranking mentions every
@@ -169,6 +188,7 @@ which hands out this one tab as CSV.
 - **`*`** in Hide means every story, making Unless a keep-only list. Two keep-only
   rows for one source must both be met.
 - A story is hidden if any row hides it; a row's Unless only rescues it from that row.
+- `*` rows for `USMNT` do nothing: the build chooses those stories. Its other rows, and All's, still apply.
 - A row with nothing in Hide is ignored, so note rows are fine.
 - The first four column headers must stay as they are: a Sheet asked for a missing
   tab answers with another tab, not an error, so the build checks.

@@ -132,7 +132,8 @@
         {
           "label": "USMNT",
           "league": "epl",
-          "feed": "https://www.nytimes.com/athletic/rss/football/usmnt/"
+          "feed": "https://www.nytimes.com/athletic/rss/football/usmnt/", "pick": "usmnt", "team": "660",
+       "players": ["Gio Reyna", "Tim Weah", "Yunus Musah", "Josh Sargent", "Johnny Cardoso", "Tanner Tessmann", "Aidan Morris", "Seb Berhalter", "Rokas Pukstas", "Patrick Agyemang", "Damion Downs", "Jack McGlynn", "Cole Campbell", "Mathis Albert", "Zavier Gozo", "Diego Luna", "Daryl Dike"]
         },
         {
           "label": "Atlanta",
