@@ -433,19 +433,17 @@ def gather(feed):
 def read_rules():
     """The rows of Kyle's rules Sheet, or the last good copy.
 
-    The rules are the "RSS" tab of Kyle's link-viewable Google Sheet (`rules` in
-    config.json), read as CSV. Its first columns must be RULES_HEADER: a Sheet
-    asked for a tab that isn't there answers with another tab, not an error.
+    The rules are the "RSS" tab of Kyle's private Google Sheet. Its Apps Script
+    (k-money's apps-script/Code.js) hands out that tab as CSV at `rules` in
+    config.json. Its first columns must be RULES_HEADER: the script reports a
+    problem as text, not as a failed request.
 
     When the Sheet can't be read, the last good copy in cache/ is used and the
     build says so; with no copy at all the build stops rather than publish
     every story unfiltered.
     """
     try:
-        sid = re.search(r"/d/([\w-]+)", CONFIG["rules"]).group(1)
-        gid = re.search(r"gid=(\d+)", CONFIG["rules"]).group(1)
-        rows = list(csv.reader(io.StringIO(fetch(
-            f"https://docs.google.com/spreadsheets/d/{sid}/export?format=csv&gid={gid}"))))
+        rows = list(csv.reader(io.StringIO(fetch(CONFIG["rules"]))))
         if not rows:
             raise ValueError("the rules tab is empty")
         if [c.strip() for c in rows[0][:4]] != RULES_HEADER:      # any columns after these are Kyle's

@@ -152,7 +152,9 @@ school alone.
 ## The rules Sheet
 
 The **RSS** tab of Kyle's Google Sheet (`rules` in config) decides what's hidden.
-He edits it; the next build applies it.
+He edits it; the next build applies it. The Sheet is private since 2026-12-23:
+`rules` is the address of its Apps Script (k-money's `apps-script/Code.js`),
+which hands out this one tab as CSV.
 
 | Team | Look in | Hide if it contains | Unless it contains |
 | --- | --- | --- | --- |
