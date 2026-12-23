@@ -213,16 +213,16 @@ def teaser(title, text):
 
 # ---- the US men's team: which stories to keep ---------------------------------
 
-# Kyle's brief (2026-12-23): match previews and recaps, how US players did at their
-# clubs, one squad announcement per set of matches, and a coach change itself but not
+# Kyle's brief (2026-12-23): match previews and recaps, roundups of how US players
+# did at their clubs, one squad announcement per set of matches, and a coach change itself but not
 # the articles around it. Headlines share no keywords, but the main recap is always
 # filed about two hours after kickoff, so the schedule finds it.
 US_CACHE = HERE / "cache" / "usmnt.json"
 US = r"\b(?:usmnt|u\.s\.|united states)"
 CLUB_WORDS = re.compile(r"\bscor(?:es?|ed|ing)\b|\bgoals?\b|\bhat[- ]trick|\bbrace\b|\bon target\b|\bassists?\b|\bnets\b|"
                         r"\bequali[sz]er\b|\bfiring\b|\bstays hot\b|\bsalvages\b")
-CLUB_ROUNDUP = re.compile(r"americans abroad|usmnt stars|^usmnt in (?:the )?(?:champions|europa|conference)|"
-                          r"^usmnt['’]s .*(?:champions|europa|conference) league")
+CLUB_ROUNDUP = re.compile(r"americans abroad|usmnt stars|^usmnt in (?:the )?(?:champions|europa|conference)")
+NOT_ROUNDUP = re.compile(r"replace|injur")       # "Reyna scores, suffers injury; replaced by McGlynn"
 SQUAD = re.compile(r"\b(?:squad|roster)\b")
 NOT_SQUAD = re.compile(r"projection|predict|\bout of\b|replace|\bu-?\d\d\b|under-\d\d|olympic|women|uswnt")
 COACH = re.compile(r"\b(?:hired|introduced|returns|named|appointed|confirmed)\b.* as .*\bcoach\b|"
@@ -299,9 +299,9 @@ def pick_us(items, matches, players):
             continue
         # a goal in the day and a half after a US match was scored for the US, not a club
         us_match = any(0 <= hours(when, kickoff) <= 36 for kickoff, _ in matches)
-        about_player = (any(re.search(rf"\b{re.escape(p)}\b", t) for p in players) or re.search(r"\busmnt['’]s ", t) or
-                        re.search(US, t) and any(re.search(rf"\b{re.escape(s)}\b", t) for s in surnames))
-        if CLUB_ROUNDUP.search(t) or (about_player and CLUB_WORDS.search(t) and not us_match):
+        # roundups only: Kyle doesn't want a story on one player's goal (2026-12-23)
+        several = sum(bool(re.search(rf"\b{re.escape(s)}\b", t)) for s in surnames) >= 2
+        if CLUB_ROUNDUP.search(t) or (several and CLUB_WORDS.search(t) and not NOT_ROUNDUP.search(t) and not us_match):
             a["pick"] = "club"
         elif COACH.search(t) and not NOT_COACH.search(t):
             a["pick"] = "coach"

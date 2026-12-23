@@ -99,8 +99,8 @@ sections (Soccer, National) have neither `league` nor `team`.
 | National | Headlines with "power rankings" in the four Detroit feeds; "the briefing" in The Athletic's football feed; Bill Connelly's ESPN college football stories | none | each league's date |
 
 - **The USMNT feed is chosen by the build, not the Sheet** (Kyle, 2026-12-23): match
-  previews and recaps, how US players did at their clubs, one squad announcement per
-  set of matches, and a coach change itself but not the articles around it. His Atlanta
+  previews and recaps, roundups of how US players did at their clubs (never a story on
+  one player), one squad announcement per set of matches, and a coach change itself but not the articles around it. His Atlanta
   feed stays whole (it is really a general MLS feed), as do Connelly's stories.
   `pick_us` marks what to keep:
   - **recap:** one per match, the first headline 1.5 to 8 hours after kickoff that opens
@@ -109,15 +109,15 @@ sections (Soccer, National) have neither `league` nor `team`.
     from the Sheet, whose "odds" row hid the only one.
   - **squad:** the first squad headline in the three weeks before a set of matches (sets
     are 14 days apart); projections, replacements and youth squads don't count.
-  - **club:** a player (or "USMNT's") with a scoring word, or a roundup. For a day and a
-    half after a US match a goal is taken as scored for the US.
+  - **club:** roundup wording ("Americans abroad", "USMNT stars", "USMNT in Europa
+    League"), or two or more players with a scoring word. For a day and a half after a US match a goal is taken as scored for the US.
   - **coach:** hired, introduced, fired and the like. Seen on only four headlines.
 
   Matches come from ESPN's all-competitions list (team 660), and names from its latest
   and World Cup squads, both added to `cache/usmnt.json`; `players` in config adds names
   ESPN lacks. Checked on all 306 headlines from July 14 to December 23, 2026: it kept the
-  29 wanted and nothing else, but it was tuned on those same headlines. A miss is most
-  likely a club story whose wording isn't in `CLUB_WORDS`.
+  18 wanted and nothing else, but it was tuned on those same headlines. A miss is most
+  likely a roundup whose wording isn't in `CLUB_ROUNDUP`.
 - **National** was Power Rankings until 2026-11-27 (`aka` keeps the Sheet's old
   rows working, and `#rankings` still opens it). Its rankings come from team feeds
   because league feeds hold only a week or two, while every ranking mentions every

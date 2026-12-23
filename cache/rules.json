@@ -246,18 +246,6 @@
   ]
  },
  {
-  "team": "USMNT",
-  "teaser": false,
-  "hide": [
-   "*"
-  ],
-  "unless": [
-   "u.s.",
-   "united states",
-   "usmnt"
-  ]
- },
- {
   "team": "Power Rankings",
   "teaser": false,
   "hide": [
