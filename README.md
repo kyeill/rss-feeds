@@ -238,7 +238,8 @@ if they change.
 **Section logos** (`python logos.py`, needs Pillow; Kyle's idea, 2026-12-29): one
 `docs/logos/<slug>.png` in front of each name on the home page. Teams use ESPN's logos,
 Soccer the Champions League ball, National The Athletic's A. The Tottenham crest must
-never be clipped (his call); the club name under it is left off. They stay off the
+never be clipped (his call); the club name under it is left off. The Tigers D stays navy
+with a white outline, not ESPN's solid white one (his call). Logos stay off the
 section pages, where "Michigan Basketball" would wrap on a phone. Bump `CACHE` in
 `sw.js` if one changes.
 
