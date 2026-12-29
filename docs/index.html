@@ -6,25 +6,25 @@
 <meta name="color-scheme" content="dark">
 <title>RSS Feeds</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" id="favicon">
+<link rel="icon" href="favicon-32.png" id="favicon">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="RSS Feeds">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d1013">
+<meta name="theme-color" content="#121414">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Roboto+Slab:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto+Slab:wght@700&display=swap">
 <style>
 /* Layout: a home page of sections; each section is one dated spine, games as weighted bands on it,
-   the beat writing in the gaps between them. Type follows The Athletic's three voices with free stand-ins:
-   Libre Franklin for nyt-franklin (labels, dates, scores), Source Serif 4 for nyt-cheltenham (headlines,
-   teasers), Roboto Slab for its RegularSlab (section names). Dark only, by Kyle's choice. */
+   the beat writing in the gaps between them.
+   Kyle's Deep Winter Charcoal, dark only: Roboto Slab for section names and Up next, Google Sans for the
+   rest. tabular-nums stays on body: Google Sans's own 1 is much narrower than its 0. */
 :root{
-  --ice:#0d1013; --card:#15191e; --band:#171c22;
-  --ink:#eceff3; --muted:#8e99a6; --line:#262d35; --line-soft:#1e242b;
+  --ice:#121414; --card:#1c1f20; --band:#1c1f20;
+  --ink:#fffff7; --muted:#a3a9ab; --line:#343839; --line-soft:#282c2d;
   --accent:#ff3047; --accent-text:#ff3047; --accent-ink:#ff5d6e; --accent-wash:#221316; --on-accent:#fff;
-  --loss:#6f7a87;
-  --ff-head:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --ff-ui:"Libre Franklin","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --loss:#8b9193;
+  --ff-head:"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ff-ui:"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ff-slab:"Roboto Slab",Rockwell,Georgia,serif;
   color-scheme:dark;
 }
@@ -39,9 +39,9 @@
 [data-team="cavaliers"]{--accent:#c8962e; --accent-text:#d4a64a; --accent-ink:#e0bb6e; --accent-wash:#221a0d; --on-accent:#15181d;}
 [data-team="tottenham"]{--accent:#4a6fb5; --accent-text:#7d9bd1; --accent-ink:#a3bbe3; --accent-wash:#111a2c; --on-accent:#fff;}
 [data-team="soccer"]{--accent:#a3192b; --accent-text:#d65a69; --accent-ink:#e07e8a; --accent-wash:#241014; --on-accent:#fff;}
-[data-team="national"],[data-team="home"]{--accent:#b6c0cc; --accent-text:#c3ccd6; --accent-ink:#d5dce4; --accent-wash:#1a1e23; --on-accent:#15181d;}
+[data-team="national"],[data-team="home"]{--accent:#ced2d3; --accent-text:#ced2d3; --accent-ink:#e4e7e7; --accent-wash:#26292a; --on-accent:#121414;}
 *{box-sizing:border-box}
-body{background:var(--ice);color:var(--ink);font-family:var(--ff-ui);font-size:15px;line-height:1.45;margin:0;padding:0 16px;-webkit-font-smoothing:antialiased}
+body{background:var(--ice);color:var(--ink);font-family:var(--ff-ui);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;margin:0;padding:0 16px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-block:0 64px}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
@@ -49,32 +49,32 @@ a{color:inherit;text-decoration:none}
 .num{font-variant-numeric:tabular-nums}
 
 /* team page header: a Home button and the team's name; the home page lists every team */
-header.top{position:sticky;top:0;z-index:6;background:var(--ice);border-bottom:2px solid var(--ink);
+header.top{position:sticky;top:0;z-index:6;background:var(--ice);border-bottom:1px solid var(--line);
   padding:max(12px, env(safe-area-inset-top)) 0 10px;display:flex;align-items:center;gap:14px}
 header.top[hidden]{display:none}
-.home-btn{appearance:none;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:3px;
+.home-btn{appearance:none;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:999px;
   font-family:var(--ff-ui);font-weight:700;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);padding:7px 11px 7px 9px}
 .home-btn:hover{border-color:var(--accent)}
 h1.team{font-family:var(--ff-slab);font-weight:700;font-size:22px;line-height:1.1;margin:0;border-bottom:3px solid var(--accent);padding-bottom:2px}
 h1.team span,.home-title span{font-family:var(--ff-ui);font-size:15px;font-weight:600;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .home-title span{font-size:19px}
 
-.home-title{font-family:var(--ff-slab);font-weight:700;font-size:28px;margin:0;padding:max(22px, env(safe-area-inset-top)) 0 14px;border-bottom:2px solid var(--ink)}
+.home-title{font-family:var(--ff-slab);font-weight:700;font-size:26px;margin:0;padding:max(22px, env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
 .teams{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .team-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);
-  border-left:4px solid var(--accent);border-radius:3px;padding:15px 16px}
+  border-left:4px solid var(--accent);border-radius:10px;padding:15px 16px}
 .team-row:hover{border-color:var(--accent)}
 /* a team with something unread is washed in its own colour */
 .team-row.fresh{background:var(--accent-wash);border-color:color-mix(in srgb, var(--accent) 40%, var(--line));border-left-color:var(--accent)}
 .team-row.fresh:hover{border-color:var(--accent)}
-.team-row .name{font-family:var(--ff-slab);font-weight:700;font-size:20px}
+.team-row .name{font-family:var(--ff-slab);font-weight:700;font-size:18px}
 .team-row .count{font-family:var(--ff-ui);font-weight:700;font-size:15px;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .team-row .done{font-family:var(--ff-ui);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* up next */
-.next{margin-top:22px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:3px;background:var(--card);padding:16px 18px}
+.next{margin-top:22px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;background:var(--card);padding:16px 18px}
 .next:empty{display:none}
-.next h2{font-family:var(--ff-slab);font-weight:700;font-size:23px;line-height:1.15;margin:7px 0 4px}
+.next h2{font-family:var(--ff-slab);font-weight:700;font-size:21px;line-height:1.15;margin:7px 0 4px}
 .next h2 i{font-family:var(--ff-ui);font-style:normal;color:var(--muted);font-weight:500;font-size:15px}
 .next .when{font-family:var(--ff-ui);font-size:13.5px;color:var(--muted)}
 
@@ -94,8 +94,8 @@ h1.team span,.home-title span{font-family:var(--ff-ui);font-size:15px;font-weigh
 /* story: unread shows in its date; a read headline steps back */
 .story{display:block;padding:5px 0 13px;border-bottom:1px solid var(--line-soft)}
 .story:hover h3{color:var(--accent-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
-.story h3{font-family:var(--ff-head);font-weight:600;font-size:19.5px;line-height:1.22;margin:0;text-wrap:balance}
-.story p{font-family:var(--ff-head);font-size:14.5px;line-height:1.45;color:var(--muted);margin:5px 0 0;max-width:62ch}
+.story h3{font-family:var(--ff-head);font-weight:600;font-size:17.5px;line-height:1.3;margin:0;text-wrap:balance}
+.story p{font-family:var(--ff-head);font-size:14px;line-height:1.45;color:var(--muted);margin:5px 0 0;max-width:62ch}
 .story.read h3{color:var(--muted);font-weight:400}
 .story.read p{opacity:.65}
 /* the X marks a story read without opening it; only unread stories have one */
@@ -109,18 +109,18 @@ h1.team span,.home-title span{font-family:var(--ff-ui);font-size:15px;font-weigh
 /* game band */
 .row.game .body-col{padding-block:9px}
 .band{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:0 14px;
-  background:var(--band);border:1px solid var(--line);border-radius:3px;padding:11px 14px}
+  background:var(--band);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
 .row.game.win .band{background:var(--accent-wash);border-color:var(--accent)}
 .gno{font-family:var(--ff-ui);font-weight:700;font-size:13.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
 .row.game.win .gno{color:var(--accent-text)}
 .matchup{min-width:0}
-.matchup .opp{font-family:var(--ff-ui);font-weight:700;font-size:19px;line-height:1.15}
+.matchup .opp{font-family:var(--ff-ui);font-weight:700;font-size:17.5px;line-height:1.15}
 .matchup .opp i{font-style:normal;color:var(--muted);font-weight:500;font-size:13.5px}
 .matchup .meta{font-size:11.5px;color:var(--muted);margin-top:2px}
 .result{display:flex;align-items:center;gap:12px;justify-self:end}
-.sc{font-family:var(--ff-ui);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc{font-family:var(--ff-ui);font-weight:700;font-size:21.5px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sc s{text-decoration:none;color:var(--muted);font-weight:600;padding:0 1px}
-.pill{font-family:var(--ff-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:2px;padding:4px 7px;white-space:nowrap}
+.pill{font-family:var(--ff-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:4px 7px;white-space:nowrap}
 .pill.w{background:var(--accent);color:var(--on-accent)}
 .pill.l{border:1px solid var(--loss);color:var(--loss)}
 .after{text-align:right;min-width:62px}
@@ -143,7 +143,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:v
   .band{grid-template-columns:38px 1fr;gap:4px 10px}
   .result{grid-column:2;justify-self:start;margin-top:7px}
   .after{text-align:left;min-width:0;display:flex;gap:6px;align-items:baseline}
-  .story h3{font-size:18px}
+  .story h3{font-size:16.5px}
 }
 @keyframes in-right{from{transform:translateX(28px);opacity:.35}to{transform:none;opacity:1}}
 @keyframes in-left{from{transform:translateX(-28px);opacity:.35}to{transform:none;opacity:1}}
@@ -320,17 +320,13 @@ function tabs(){
   btn.hidden = !n;
 }
 
-/* the browser-tab icon: the app's mark cut down to what reads at 16px -- one dot
-   on the spine in the open tab's colour, and three headline bars */
+/* the browser-tab icon: the app's feed waves on pine green, or on the open section's colour */
 function favicon(){
-  var c = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ce1126';
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+
-    '<rect width="64" height="64" rx="14" fill="#0d1013"/>'+
-    '<rect x="17.5" y="14" width="3" height="38" fill="#3a434d"/>'+
-    '<circle cx="19" cy="20" r="8" fill="'+c+'"/><circle cx="19" cy="33" r="4.5" fill="#5b6672"/><circle cx="19" cy="46" r="4.5" fill="#5b6672"/>'+
-    '<rect x="31" y="16.5" width="23" height="7" rx="3.5" fill="#dce1e7"/>'+
-    '<rect x="31" y="29.5" width="16" height="7" rx="3.5" fill="#dce1e7"/>'+
-    '<rect x="31" y="42.5" width="20" height="7" rx="3.5" fill="#dce1e7"/></svg>';
+  var css = getComputedStyle(document.documentElement), home = cur < 0;
+  var bg = home ? '#01796f' : css.getPropertyValue('--accent').trim(), ink = home ? '#fffff7' : css.getPropertyValue('--on-accent').trim();
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="113" fill="'+bg+'"/>'+
+    '<circle cx="168" cy="344" r="34" fill="'+ink+'"/><g fill="none" stroke="'+ink+'" stroke-width="42" stroke-linecap="round">'+
+    '<path d="M138 244A130 130 0 0 1 268 374"/><path d="M138 156A218 218 0 0 1 356 374"/></g></svg>';
   var link = document.getElementById('favicon');
   link.type = 'image/svg+xml';
   link.href = 'data:image/svg+xml,'+encodeURIComponent(svg);

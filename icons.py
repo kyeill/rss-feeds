@@ -1,101 +1,59 @@
-"""The app's icons, drawn by pixel maths and written as PNGs.
+"""Draw the app icons into docs/: white feed waves on pine green.
 
-There is no image library on this machine (the same constraint games-history's
-icons.py works under), so every shape is a rectangle, disc or capsule resolved
-per pixel with 4x4 supersampling for smooth edges, then deflated by hand.
-
-The mark is the page itself: a spine with five coloured dots (Tigers orange,
-Lions blue, Pistons teal, Red Wings red, Cavaliers gold), each with a headline
-bar beside it. Everything sits inside the
-maskable safe circle (radius 0.4 about the centre), so Android can cut the
-icon to any shape -- that is what makes it an adaptive icon.
-
-    python icons.py
-
-writes docs/icon-192.png, icon-512.png (full-bleed, "any maskable"),
-icon-180.png (iPhone home screen) and icon-mono-512.png (Android 13+ themed
-icons: white on transparent, recoloured by the launcher). The browser-tab
-favicon is an SVG drawn by the page itself, in the open section's colour.
+Run by hand when the mark changes (needs Pillow; the build never runs this),
+then bump CACHE in docs/sw.js.
+  maskable-192/512.png   full squares, which Android masks to the launcher's
+                         shape: the mark stays inside the 0.4-radius safe circle
+  icon-192/512.png       the same with rounded, see-through corners, for anywhere
+                         that shows an icon as it is (Kyle wants no pointy squares)
+  icon-180.png           iPhone home screen; a full square, which iOS rounds
+  favicon-32.png         the browser tab until the page draws its own, in the
+                         open section's colour; never named in the manifest
+  icon-mono-512.png      white on transparent, Android themed icons
 """
+from pathlib import Path
+from PIL import Image, ImageDraw
 
-import os
-import struct
-import zlib
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "docs")
-
-BG = (0x0D, 0x10, 0x13)            # the page's dark ground
-SPINE = (0x3A, 0x43, 0x4D)
-BAR = (0xDC, 0xE1, 0xE7)
-TEAMS = [(0xFA, 0x46, 0x16), (0x00, 0x76, 0xB6), (0x00, 0xA3, 0xAD),
-         (0xCE, 0x11, 0x26), (0xFD, 0xBB, 0x30)]
-
-SPINE_X, ROW0, ROW_STEP = 0.346, 0.27, 0.115
-DOT_R, BAR_H, BAR_X0 = 0.046, 0.044, 0.43
-BAR_X1 = [0.72, 0.61, 0.68, 0.56, 0.66]     # headline lengths, ragged like a feed
+DOCS = Path(__file__).resolve().parent / "docs"
+PINE, PAPER = (1, 121, 111, 255), (255, 255, 247, 255)
+WHITE, CLEAR = (255, 255, 255, 255), (255, 255, 255, 0)
+BIG, K = 2048, 4                                     # drawn once, large, then scaled down
 
 
-def capsule(u, v, x0, x1, cy, h):
-    r = h / 2
-    if x0 + r <= u <= x1 - r:
-        return abs(v - cy) <= r
-    cx = x0 + r if u < x0 + r else x1 - r
-    return (u - cx) ** 2 + (v - cy) ** 2 <= r * r
+def waves(fg, bg):
+    """The mark, in units of 1/512 of the icon, measured from its centre."""
+    img = Image.new("RGBA", (BIG, BIG), bg)
+    draw = ImageDraw.Draw(img)
+    def disc(x, y, r):
+        draw.ellipse([BIG / 2 + (x - r) * K, BIG / 2 + (y - r) * K, BIG / 2 + (x + r) * K, BIG / 2 + (y + r) * K], fill=fg)
+    disc(-88, 88, 34)
+    ox, oy, half = -118, 118, 21                     # both waves are quarter circles about here
+    for r in (130, 218):
+        o = r + half
+        draw.arc([BIG / 2 + (ox - o) * K, BIG / 2 + (oy - o) * K, BIG / 2 + (ox + o) * K, BIG / 2 + (oy + o) * K],
+                 270, 360, fill=fg, width=2 * half * K)
+        disc(ox, oy - r, half)                       # round ends
+        disc(ox + r, oy, half)
+    return img
 
 
-def shape(u, v):
-    """The colour of the mark at (u, v) in unit coordinates, or None."""
-    for i, colour in enumerate(TEAMS):
-        cy = ROW0 + i * ROW_STEP
-        if (u - SPINE_X) ** 2 + (v - cy) ** 2 <= DOT_R ** 2:
-            return colour
-        if capsule(u, v, BAR_X0, BAR_X1[i], cy, BAR_H):
-            return BAR
-    if abs(u - SPINE_X) <= 0.011 and ROW0 <= v <= ROW0 + 4 * ROW_STEP:
-        return SPINE
-    return None
+def rounded(img):
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, BIG - 1, BIG - 1), radius=int(BIG * 0.22), fill=255)
+    out = img.copy()
+    out.putalpha(mask)
+    return out
 
 
-def render(size, mono=False, scale=1.0, ss=4):
-    """RGB (or RGBA for the monochrome mask) rows, supersampled. `scale` grows
-    the mark about the centre: the iPhone icon is only rounded, never cut to a
-    circle, so it can fill more of the square than the maskable ones."""
-    rows = []
-    n = ss * ss
-    for y in range(size):
-        row = bytearray([0])
-        for x in range(size):
-            r = g = b = a = 0
-            for sy in range(ss):
-                for sx in range(ss):
-                    u = 0.5 + ((x + (sx + 0.5) / ss) / size - 0.5) / scale
-                    v = 0.5 + ((y + (sy + 0.5) / ss) / size - 0.5) / scale
-                    c = shape(u, v)
-                    if mono:
-                        a += 255 if c is not None else 0
-                    else:
-                        c = c or BG
-                        r += c[0]; g += c[1]; b += c[2]
-            row += bytes([255, 255, 255, a // n]) if mono else bytes([r // n, g // n, b // n])
-        rows.append(bytes(row))
-    return rows
+def save(img, size, name):
+    img.resize((size, size), Image.LANCZOS).save(DOCS / f"{name}.png", optimize=True)
 
 
-def png(size, mono=False, scale=1.0):
-    raw = zlib.compress(b"".join(render(size, mono, scale)), 9)
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data +
-                struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-    return (b"\x89PNG\r\n\x1a\n" +
-            chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6 if mono else 2, 0, 0, 0)) +
-            chunk(b"IDAT", raw) + chunk(b"IEND", b""))
-
-
-if __name__ == "__main__":
-    for name, size, mono, scale in (("icon-192", 192, False, 1.0), ("icon-512", 512, False, 1.0),
-                                    ("icon-180", 180, False, 1.25), ("icon-mono-512", 512, True, 1.0)):
-        with open(os.path.join(OUT, name + ".png"), "wb") as f:
-            f.write(png(size, mono, scale))
-        print("docs/%s.png" % name)
+full = waves(PAPER, PINE)
+round_ = rounded(full)
+for size in (192, 512):
+    save(full.convert("RGB"), size, f"maskable-{size}")
+    save(round_, size, f"icon-{size}")
+save(full.convert("RGB"), 180, "icon-180")
+save(round_, 32, "favicon-32")
+save(waves(WHITE, CLEAR), 512, "icon-mono-512")

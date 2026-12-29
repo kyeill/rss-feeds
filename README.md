@@ -217,18 +217,20 @@ Windows path: `clasp -P "$(cygpath -w "$PWD")" push -f`.
 
 ## Look
 
-Dark only. Fonts are free stand-ins for The Athletic's: Libre Franklin (nyt-franklin:
-labels, dates, scores), Source Serif 4 (nyt-cheltenham: headlines, teasers), Roboto
-Slab (RegularSlab: section names).
+Dark only, in Kyle's Deep Winter Charcoal with rounded corners since 2026-12-29: Google
+Sans for everything but the section names and Up next, which are Roboto Slab. Before
+that it copied The Athletic's fonts, with serif headlines. `tabular-nums` on `body`
+keeps scores and dates in line.
 
 Colours are CSS tokens per `data-team` in `template.html`, and the `--accent-text`
 shade must stay readable on the dark ground. Michigan maize, Tottenham navy, Tigers
 orange, Lions blue, Pistons teal, Red Wings red, Cavaliers old gold, Soccer Atlanta's
 dark red, National silver.
 
-**Icons** (`python icons.py`, pixel maths since this PC has no image library):
-`icon-192/512` are maskable, `icon-mono-512` is for Android themed icons, `icon-180`
-for iPhone. The browser-tab icon is an SVG the page draws in the section's colour.
+**Icons** (`python icons.py`, needs Pillow): white feed waves on pine green. `maskable-*`
+are full squares Android shapes itself, `icon-*` have rounded corners, `icon-mono-512` is
+for Android themed icons, `icon-180` for iPhone, `favicon-32` for the browser tab until
+the page draws its own SVG there, in the open section's colour.
 `sw.js` always fetches the page fresh and serves icons cache-first, so bump `CACHE`
 if they change.
 
