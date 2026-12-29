@@ -17,6 +17,7 @@ Live: https://kyeill.github.io/rss-feeds/ · repo: kyeill/rss-feeds
 | `apps-script/` | "RSS Feeds Read Sync", the web app holding the read list |
 | `refresh-script/` | "RSS Feeds Refresh", which starts the build hourly |
 | `icons.py` | draws the icons into `docs/`; run by hand when the mark changes |
+| `logos.py` | makes the home page's section logos in `docs/logos/`; run by hand when one changes |
 
 ```bash
 python build.py
@@ -234,9 +235,17 @@ the page draws its own SVG there, in the open section's colour.
 `sw.js` always fetches the page fresh and serves icons cache-first, so bump `CACHE`
 if they change.
 
+**Section logos** (`python logos.py`, needs Pillow; Kyle's idea, 2026-12-29): one
+`docs/logos/<slug>.png` in front of each name on the home page. Teams use ESPN's logos,
+Soccer the Champions League ball, National The Athletic's A. The Tottenham crest must
+never be clipped (his call); the club name under it is left off. They stay off the
+section pages, where "Michigan Basketball" would wrap on a phone. Bump `CACHE` in
+`sw.js` if one changes.
+
 ## Adding a section
 
-Add it to `config.json`, then add a `data-team` colour line to `template.html`. Team
+Add it to `config.json`, add a `data-team` colour line to `template.html`, and add its
+logo to `logos.py` and to the list in `docs/sw.js`. Team
 sections need a `league` that `season_for` and `schedule` know. The Athletic's feed
 addresses can't be guessed; Kyle supplies them.
 

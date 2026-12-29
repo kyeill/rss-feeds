@@ -61,13 +61,15 @@ h1.team span,.home-title span{font-family:var(--ff-ui);font-size:15px;font-weigh
 
 .home-title{font-family:var(--ff-slab);font-weight:700;font-size:26px;margin:0;padding:max(22px, env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
 .teams{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.team-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);
-  border-left:4px solid var(--accent);border-radius:10px;padding:15px 16px}
+.team-row{display:flex;align-items:center;justify-content:space-between;gap:11px;background:var(--card);border:1px solid var(--line);
+  border-left:4px solid var(--accent);border-radius:10px;padding:13px 14px}
 .team-row:hover{border-color:var(--accent)}
 /* a team with something unread is washed in its own colour */
 .team-row.fresh{background:var(--accent-wash);border-color:color-mix(in srgb, var(--accent) 40%, var(--line));border-left-color:var(--accent)}
 .team-row.fresh:hover{border-color:var(--accent)}
-.team-row .name{font-family:var(--ff-slab);font-weight:700;font-size:18px}
+/* made by logos.py, one per section */
+.team-row .logo{width:30px;height:30px;flex:none}
+.team-row .name{flex:1;font-family:var(--ff-slab);font-weight:700;font-size:18px}
 .team-row .count{font-family:var(--ff-ui);font-weight:700;font-size:15px;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .team-row .done{font-family:var(--ff-ui);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
@@ -303,7 +305,8 @@ function tabs(){
   if(cur < 0){
     document.getElementById('teams').innerHTML = TEAMS.map(function(t){
       var n = unread(t).length;
-      return '<a class="team-row'+(n ? ' fresh' : '')+'" data-team="'+esc(t.feed.slug)+'" href="#'+esc(t.feed.slug)+'"><span class="name">'+esc(t.feed.short)+'</span>'+
+      return '<a class="team-row'+(n ? ' fresh' : '')+'" data-team="'+esc(t.feed.slug)+'" href="#'+esc(t.feed.slug)+'">'+
+        '<img class="logo" src="logos/'+esc(t.feed.slug)+'.png" alt="" width="30" height="30" onerror="this.style.visibility=\'hidden\'"><span class="name">'+esc(t.feed.short)+'</span>'+
         (n ? '<span class="count">'+n+' unread</span>' : '<span class="done">All read</span>')+'</a>';
     }).join('');
     // the total is the sum of the counts listed below it, so the two always agree

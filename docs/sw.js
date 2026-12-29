@@ -3,9 +3,12 @@
 // carries the stories in it); the cached copy is only the fallback when there
 // is no connection. The read list and fonts are other hosts and pass straight
 // through.
-const CACHE = "rss-feeds-v2";
+const CACHE = "rss-feeds-v3";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png",
-  "./favicon-32.png", "./maskable-192.png", "./maskable-512.png"];
+  "./favicon-32.png", "./maskable-192.png", "./maskable-512.png",
+  "./logos/mfootball.png", "./logos/mbasketball.png", "./logos/mhockey.png", "./logos/tottenham.png",
+  "./logos/tigers.png", "./logos/lions.png", "./logos/pistons.png", "./logos/redwings.png",
+  "./logos/cavaliers.png", "./logos/soccer.png", "./logos/national.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
