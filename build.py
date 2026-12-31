@@ -857,8 +857,11 @@ def schedule(feed):
 
 def on_page(games):
     """What the page shows of a season: finished games, without venue and TV,
-    and the next game in full."""
+    and the next game in full. ESPN writes "Fox" on some games and "FOX" on
+    others; Kyle wants it in capitals always, games kept from the last page included."""
     upcoming = next((g for g in games if g["ds"] is None), None)
+    if upcoming:
+        upcoming["tv"] = " ".join("FOX" if w.lower() == "fox" else w for w in (upcoming.get("tv") or "").split())
     return [g if g is upcoming else {k: v for k, v in g.items() if k not in ("venue", "tv")}
             for g in games if g["ds"] is not None or g is upcoming]
 

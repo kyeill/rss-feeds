@@ -79,7 +79,8 @@ venue or network, and only finished games and the next one go into the page.
 **One network per game:** a US national broadcast (TV before streaming), else
 the team's own listing, else `localTv` in config. NHL Network, MLB.TV, MLB
 Network, NBA TV, League Pass and NFL+ don't count as national. Soccer: the first
-English channel; ESPN lists the Spanish ones beside it.
+English channel; ESPN lists the Spanish ones beside it. FOX is always in capitals
+(`on_page`), whichever way ESPN writes it; story text is left as published.
 
 ## Sections
 
@@ -218,10 +219,9 @@ Windows path: `clasp -P "$(cygpath -w "$PWD")" push -f`.
 
 ## Look
 
-Dark only, in Kyle's Deep Winter Charcoal with rounded corners since 2026-12-29: Google
-Sans for everything but the section names and Up next, which are Roboto Slab. Before
-that it copied The Athletic's fonts, with serif headlines. `tabular-nums` on `body`
-keeps scores and dates in line.
+Dark only, in Kyle's Deep Winter Charcoal with rounded corners since 2026-12-29. Every
+word is Roboto Slab (`--ff`) since 2026-12-31, unlike his other apps, which pair it with
+Google Sans. `tabular-nums` on `body` keeps scores and dates in line.
 
 Colours are CSS tokens per `data-team` in `template.html`, and the `--accent-text`
 shade must stay readable on the dark ground. Michigan maize, Tottenham navy, Tigers
@@ -254,6 +254,8 @@ addresses can't be guessed; Kyle supplies them.
 
 Kyle's calls, so they don't get re-added:
 
+- **Roboto Slab everywhere** (2026-12-31), picked from mockups over Roboto and over
+  Google Sans with Slab headings. Don't move it back to the house font pair.
 - **Removed:** story timing tags and the "after" line, chapters, gap labels, footer
   credits, tagline, filter row, tab row, and notes on Up next beyond the next game.
 - **Place, games back and playoff odds** came off the team sections on 2026-10-29
