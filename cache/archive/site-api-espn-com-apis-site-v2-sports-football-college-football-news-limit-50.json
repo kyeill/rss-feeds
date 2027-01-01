@@ -136,19 +136,19 @@
 "sport": "other"
 },
 {
-"id": "espn-50926158",
-"title": "How every CFP quarterfinal was won and what comes next",
-"dek": "The quarterfinals present underdogs, stylistic battles and star QBs. Here's how they're playing out.",
-"link": "https://www.espn.com/college-football/story/_/id/50926158/cfp-quarterfinals-connelly-analysis",
-"iso": "2026-12-31T13:33:48+00:00",
-"sport": "other"
-},
-{
 "id": "espn-50902331",
 "title": "CFP quarters' big spreads, stylistic showdowns and more. Here's how they play out",
 "dek": "Two huge underdogs, two Heisman finalists, a soggy Rose Bowl. There's a lot to see with the final eight teams.",
 "link": "https://www.espn.com/college-football/story/_/id/50902331/playoff-quarterfinal-megapreview",
 "iso": "2027-01-01T16:00:50+00:00",
+"sport": "other"
+},
+{
+"id": "espn-50926158",
+"title": "How every CFP quarterfinal was won and what comes next",
+"dek": "The quarterfinals present underdogs, stylistic battles and star QBs. Here's how they're playing out.",
+"link": "https://www.espn.com/college-football/story/_/id/50926158/cfp-quarterfinals-connelly-analysis",
+"iso": "2027-01-01T22:31:25+00:00",
 "sport": "other"
 }
 ]
